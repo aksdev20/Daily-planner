@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day by Day — Task Planner</title>
+<style>
+:root{--bg:#f5f6fa;--panel:#fff;--ink:#202638;--muted:#778096;--line:#e8ebf2;--accent:#6257e8;--accent2:#eeeaff;--green:#15966b;--shadow:0 10px 35px rgba(31,40,70,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px 5vw;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:3}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.5px}.brand span{color:var(--accent)}
+nav{display:flex;gap:7px;flex-wrap:wrap}.tab,button{border:0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}.tab{background:transparent;color:var(--muted);font-weight:650}.tab.active{background:var(--accent2);color:var(--accent)}
+button.primary{background:var(--accent);color:#fff}button.subtle{background:#f1f2f7;color:var(--ink)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #c9c3ff;outline-offset:1px}
+main{max-width:1120px;margin:32px auto;padding:0 22px 60px}.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:22px}.eyebrow{color:var(--accent);font-weight:750;font-size:12px;text-transform:uppercase;letter-spacing:1.3px}
+h1{font-size:clamp(26px,4vw,35px);letter-spacing:-1px;margin:3px 0}h2{font-size:20px;margin:0 0 15px}p{color:var(--muted);margin:5px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.calendar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.month-label{font-size:21px;font-weight:750}.arrows{display:flex;gap:8px}.arrows button{background:#f1f2f7;font-size:18px;padding:7px 13px}
+.weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.weekdays div{text-align:center;color:var(--muted);font-size:12px;font-weight:700;padding:8px}
+.day{min-height:92px;background:#fafbfe;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;position:relative;color:var(--ink)}.day:hover{border-color:#b9b2ff;background:#f8f6ff}.day.other{opacity:.35}.day.today{border:1.5px solid var(--accent)}.day.selected{background:var(--accent2);border-color:var(--accent)}.daynum{font-weight:750}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-left:5px}.day-progress{font-size:11px;color:var(--muted);margin-top:13px}
+.back{color:var(--accent);background:none;padding:0;margin-bottom:12px;font-weight:700}.date-title{margin-bottom:3px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.7px;padding:10px;border-bottom:1px solid var(--line)}td{padding:6px 8px;border-bottom:1px solid #f0f1f5}td:first-child{width:145px}td:last-child{width:48px;text-align:center}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;color:var(--ink);font:inherit}input[type=time]{min-width:120px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);cursor:pointer}
+.extra-title{display:flex;align-items:center;gap:10px;margin:22px 0 10px}.extra-title h2{margin:0}.extra-title span{font-size:12px;color:var(--muted)}
+.progress-card{display:flex;align-items:center;gap:20px}.progress-ring{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) var(--pct),#edf0f4 0);position:relative;flex:none}.progress-ring:before{content:"";position:absolute;inset:7px;background:#fff;border-radius:50%}.progress-ring strong{z-index:1;font-size:14px}.progress-info{flex:1}.progress-info h2{margin:0 0 3px}.bar{height:8px;background:#edf0f4;border-radius:10px;overflow:hidden;margin-top:10px}.bar span{height:100%;display:block;background:var(--green);border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#fafbfe;border:1px solid var(--line);border-radius:12px;padding:15px}.stat strong{font-size:25px;display:block}.stat small{color:var(--muted)}
+.goal{min-height:115px;resize:vertical}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.month-select{max-width:190px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:25px}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column;padding:14px 18px}main{margin:22px auto;padding:0 13px 40px}.card{padding:15px}.day{min-height:68px;padding:7px}.day-progress{font-size:9px;margin-top:8px}.weekdays,.calendar-grid{gap:4px}.stats{grid-template-columns:1fr 1fr}.heading{align-items:flex-start;flex-direction:column}.progress-card{gap:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Day <span>by Day.</span></div><div id="accountArea" style="display:none;align-items:center;gap:10px;flex-wrap:wrap"><span id="accountEmail" class="muted" style="font-size:13px"></span><span id="syncStatus" class="muted" style="font-size:12px">Not synced</span><button class="subtle" id="logoutBtn">Log out</button></div><nav id="mainNav" style="display:none">
+<button class="tab active" data-tab="calendar">Calendar</button><button class="tab" data-tab="monthly">Monthly analysis</button><button class="tab" data-tab="yearly">Yearly analysis</button>
+</nav></header>
+<main>
+<section id="authGate" class="page active">
+<div style="max-width:470px;margin:7vh auto"><div class="card" style="padding:28px">
+<div class="eyebrow">Your planner, everywhere</div><h1 style="margin-bottom:8px">Welcome back.</h1>
+<p style="margin-bottom:22px">Sign in to sync your tasks across all your devices, or create a new account.</p>
+<div style="display:flex;gap:8px;margin-bottom:18px"><button class="tab active" id="loginMode" type="button">Sign in</button><button class="tab" id="signupMode" type="button">Create account</button></div>
+<form id="authForm"><label for="authEmail" style="display:block;font-weight:650;margin:10px 0 6px">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+<label for="authPassword" style="display:block;font-weight:650;margin:14px 0 6px">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+<button class="primary" id="authSubmit" type="submit" style="width:100%;margin-top:18px">Sign in</button></form>
+<p id="authMessage" role="status" style="margin-top:14px;min-height:24px"></p><p style="font-size:12px;margin-top:14px">Your planner data is private to your account. Use the same email and password on every device.</p>
+</div></div></section>
+<section id="calendar" class="page active">
+<div class="heading"><div><div class="eyebrow">Your personal planner</div><h1>Calendar</h1><p>Choose a day to plan your time and track your progress.</p></div><button class="primary" id="todayBtn">Go to today</button></div>
+<div class="card"><div class="calendar-top"><div class="month-label" id="monthLabel"></div><div class="arrows"><button id="prevMonth" aria-label="Previous month">‹</button><button id="nextMonth" aria-label="Next month">›</button></div></div><div class="weekdays"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div><div class="calendar-grid" id="calendarGrid"></div></div>
+</section>
+<section id="day" class="page">
+<button class="back" id="backCalendar">← Back to calendar</button><div class="heading"><div><div class="eyebrow">Daily planner</div><h1 class="date-title" id="dayTitle"></h1><p>Write your plan, then tick each task as you complete it.</p></div></div>
+<div class="card"><div class="section-head"><h2>Today's tasks</h2><span class="muted">20 rows</span></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Task</th><th>Done</th></tr></thead><tbody id="mainRows"></tbody></table></div>
+<div class="extra-title"><h2>Extra notes / tasks</h2><span>10 additional rows</span></div><div class="table-wrap"><table><thead><tr><th>Time (optional)</th><th>Something extra</th><th>Done</th></tr></thead><tbody id="extraRows"></tbody></table></div></div>
+<div class="card progress-card"><div class="progress-ring" id="dayRing"><strong id="dayPercent">0%</strong></div><div class="progress-info"><h2>Daily completion</h2><div class="muted" id="dayCount">0 of 20 tasks completed</div><div class="bar"><span id="dayBar" style="width:0%"></span></div></div></div>
+</section>
+<section id="monthly" class="page">
+<div class="heading"><div><div class="eyebrow">Look back and plan ahead</div><h1>Monthly analysis</h1><p>Review your consistency and set a direction for the month.</p></div><input class="month-select" type="month" id="analysisMonth"></div>
+<div class="card"><h2>Monthly overview</h2><div class="stats"><div class="stat"><strong id="monthDone">0</strong><small>Tasks completed</small></div><div class="stat"><strong id="monthTotal">0</strong><small>Tasks planned</small></div><div class="stat"><strong id="monthRate">0%</strong><small>Completion rate</small></div></div><div class="bar" style="margin-top:18px"><span id="monthBar" style="width:0%"></span></div></div>
+<div class="card"><h2>Goals for this month</h2><textarea id="monthGoals" class="goal" placeholder="Write your goals, priorities and things you want to achieve this month..."></textarea><p id="monthSaved" class="muted">Saved automatically.</p></div>
+<div class="card"><h2>Daily progress</h2><div id="monthDays" class="muted">No tasks recorded for this month yet.</div></div>
+</section>
+<section id="yearly" class="page">
+<div class="heading"><div><div class="eyebrow">The bigger picture</div><h1>Yearly analysis</h1><p>Track the year as a whole and define what matters most.</p></div><select id="analysisYear" class="month-select"></select></div>
+<div class="card"><h2>Yearly overview</h2><div class="stats"><div class="stat"><strong id="yearDone">0</strong><small>Tasks completed</small></div><div class="stat"><strong id="yearTotal">0</strong><small>Tasks planned</small></div><div class="stat"><strong id="yearRate">0%</strong><small>Completion rate</small></div></div><div class="bar" style="margin-top:18px"><span id="yearBar" style="width:0%"></span></div></div>
+<div class="card"><h2>Goals for this year</h2><textarea id="yearGoals" class="goal" placeholder="Write your yearly goals, milestones and the person you want to become..."></textarea><p class="muted">Saved automatically.</p></div>
+<div class="card"><h2>Month-by-month progress</h2><div id="yearMonths" class="muted"></div></div>
+</section>
+<footer>Your planner saves changes automatically in this browser. Export a backup regularly to keep a copy safe.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const KEY='dayByDayPlanner_v1';
+let db={days:{},monthGoals:{},yearGoals:{}};
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+let viewDate=new Date();viewDate.setHours(0,0,0,0);let selectedDate=keyOf(new Date());
+function keyOf(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));if(window.plannerQueueCloudSave)window.plannerQueueCloudSave()}
+function blankDay(){return {tasks:Array.from({length:20},()=>({time:'',task:'',done:false})),extra:Array.from({length:10},()=>({time:'',task:'',done:false}))}}
+function getDay(k){if(!db.days[k])db.days[k]=blankDay();let d=db.days[k];for(const group of ['tasks','extra']){if(!Array.isArray(d[group]))d[group]=blankDay()[group];while(d[group].length<(group==='tasks'?20:10))d[group].push({time:'',task:'',done:false})}return d}
+function show(tab){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('#mainNav .tab[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.getElementById(tab).classList.add('active');if(tab==='monthly')renderMonthAnalysis();if(tab==='yearly')renderYearAnalysis()}
+document.querySelectorAll('#mainNav .tab[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function renderCalendar(){const y=viewDate.getFullYear(),m=viewDate.getMonth();document.getElementById('monthLabel').textContent=viewDate.toLocaleDateString(undefined,{month:'long',year:'numeric'});const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),grid=document.getElementById('calendarGrid');grid.innerHTML='';for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let k=keyOf(d),data=db.days[k],count=data?.tasks?.filter(x=>x.done).length||0,total=data?.tasks?.filter(x=>x.task.trim()).length||0;let b=document.createElement('button');b.className='day'+(d.getMonth()!==m?' other':'')+(k===keyOf(new Date())?' today':'')+(k===selectedDate?' selected':'');b.innerHTML=`<span class="daynum">${d.getDate()}</span>${total?'<span class="dot"></span>':''}<div class="day-progress">${total?count+'/'+total+' done':''}</div>`;b.onclick=()=>openDay(k);grid.appendChild(b)}}
+function openDay(k){selectedDate=k;const d=new Date(k+'T12:00:00');document.getElementById('dayTitle').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});const data=getDay(k);['mainRows','extraRows'].forEach((id,idx)=>{const arr=idx?data.extra:data.tasks,body=document.getElementById(id);body.innerHTML='';arr.forEach((item,i)=>{const tr=document.createElement('tr');const time=document.createElement('input');time.type='time';time.value=item.time||'';time.setAttribute('aria-label','Task time');time.onchange=()=>{item.time=time.value;save()};const task=document.createElement('input');task.placeholder=idx?'Extra item...':'Write your task...';task.value=item.task||'';task.oninput=()=>{item.task=task.value;save();updateDayProgress();renderCalendar()};const check=document.createElement('input');check.type='checkbox';check.checked=!!item.done;check.setAttribute('aria-label','Mark task complete');check.onchange=()=>{item.done=check.checked;save();updateDayProgress();renderCalendar()};let a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');a.append(time);b.append(task);c.append(check);tr.append(a,b,c);body.append(tr)})});updateDayProgress();show('day')}
+function updateDayProgress(){const d=getDay(selectedDate),done=d.tasks.filter(x=>x.done).length,total=20,pct=Math.round(done/total*100);document.getElementById('dayPercent').textContent=pct+'%';document.getElementById('dayCount').textContent=`${done} of ${total} tasks completed`;document.getElementById('dayRing').style.setProperty('--pct',pct+'%');document.getElementById('dayBar').style.width=pct+'%'}
+function rangeStats(keys){let done=0,total=0;keys.forEach(k=>{const d=db.days[k];if(d){done+=d.tasks.filter(x=>x.done).length;total+=d.tasks.filter(x=>x.task.trim()).length}});return {done,total,rate:total?Math.round(done/total*100):0}}
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate()}
+function renderMonthAnalysis(){let val=document.getElementById('analysisMonth').value;if(!val){val=keyOf(new Date()).slice(0,7);document.getElementById('analysisMonth').value=val}let [y,m]=val.split('-').map(Number),keys=Array.from({length:daysInMonth(y,m-1)},(_,i)=>`${val}-${String(i+1).padStart(2,'0')}`),s=rangeStats(keys);document.getElementById('monthDone').textContent=s.done;document.getElementById('monthTotal').textContent=s.total;document.getElementById('monthRate').textContent=s.rate+'%';document.getElementById('monthBar').style.width=s.rate+'%';let goal=document.getElementById('monthGoals');goal.value=db.monthGoals[val]||'';goal.oninput=()=>{db.monthGoals[val]=goal.value;save()};let days=keys.filter(k=>db.days[k]&&db.days[k].tasks.some(t=>t.task.trim()));document.getElementById('monthDays').innerHTML=days.length?days.map(k=>{let d=db.days[k],n=d.tasks.filter(t=>t.done).length,t=d.tasks.filter(t=>t.task.trim()).length;return `<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>${new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</span><b>${n}/${t} completed</b></div>`}).join(''):'No tasks recorded for this month yet.'}
+function renderYearAnalysis(){let sel=document.getElementById('analysisYear');if(!sel.options.length){let now=new Date().getFullYear();for(let y=now-5;y<=now+5;y++){let o=document.createElement('option');o.value=y;o.textContent=y;sel.append(o)}sel.value=now}let y=Number(sel.value),keys=Object.keys(db.days).filter(k=>k.startsWith(y+'-')),s=rangeStats(keys);document.getElementById('yearDone').textContent=s.done;document.getElementById('yearTotal').textContent=s.total;document.getElementById('yearRate').textContent=s.rate+'%';document.getElementById('yearBar').style.width=s.rate+'%';let goal=document.getElementById('yearGoals');goal.value=db.yearGoals[y]||'';goal.oninput=()=>{db.yearGoals[y]=goal.value;save()};document.getElementById('yearMonths').innerHTML=Array.from({length:12},(_,i)=>{let prefix=y+'-'+String(i+1).padStart(2,'0'),ks=Object.keys(db.days).filter(k=>k.startsWith(prefix)),z=rangeStats(ks);return `<div style="display:grid;grid-template-columns:90px 1fr 55px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)"><span>${new Date(y,i,1).toLocaleDateString(undefined,{month:'long'})}</span><div class="bar" style="margin:0"><span style="width:${z.rate}%"></span></div><b style="text-align:right">${z.rate}%</b></div>`}).join('')}
+document.getElementById('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};document.getElementById('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};document.getElementById('todayBtn').onclick=()=>{viewDate=new Date();viewDate.setHours(0,0,0,0);renderCalendar();openDay(keyOf(new Date()))};document.getElementById('backCalendar').onclick=()=>{show('calendar');renderCalendar()};document.getElementById('analysisMonth').onchange=renderMonthAnalysis;document.getElementById('analysisYear').onchange=renderYearAnalysis;
+renderCalendar();
+
+// --- Supabase account, cloud sync and one-time local-data migration ---
+const SUPABASE_URL='https://xehxccaytpbjodyskhzy.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_D0XhAV7bldiLI5N6hJtmxw_GKQZaxRK';
+const cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let cloudUser=null,cloudBusy=false,cloudTimer=null,cloudWrite=Promise.resolve(),authMode='login';
+function authMessage(msg,error=false){const el=document.getElementById('authMessage');el.textContent=msg;el.style.color=error?'#c0392b':'#15966b'}
+function syncMessage(msg,error=false){const el=document.getElementById('syncStatus');el.textContent=msg;el.style.color=error?'#c0392b':'#15966b'}
+function nonEmptyData(x){return !!x&&(Object.keys(x.days||{}).length>0||Object.values(x.monthGoals||{}).some(v=>String(v||'').trim())||Object.values(x.yearGoals||{}).some(v=>String(v||'').trim()))}
+function mergeSlot(local,cloud){local=local||{};cloud=cloud||{};return {time:local.time||cloud.time||'',task:local.task||cloud.task||'',done:!!(local.done||cloud.done)}}
+function mergeData(local,cloud){
+ const out={days:{...(cloud?.days||{})},monthGoals:{...(cloud?.monthGoals||{})},yearGoals:{...(cloud?.yearGoals||{})}};
+ for(const [date,ld] of Object.entries(local?.days||{})){
+  const cd=out.days[date];if(!cd){out.days[date]=ld;continue}
+  const merged={tasks:[],extra:[]};for(const group of ['tasks','extra']){const a=ld[group]||[],b=cd[group]||[],n=Math.max(a.length,b.length,group==='tasks'?20:10);for(let i=0;i<n;i++)merged[group].push(mergeSlot(a[i],b[i]))}out.days[date]=merged;
+ }
+ for(const [k,v] of Object.entries(local?.monthGoals||{}))if(String(v||'').trim())out.monthGoals[k]=v;
+ for(const [k,v] of Object.entries(local?.yearGoals||{}))if(String(v||'').trim())out.yearGoals[k]=v;
+ return out;
+}
+async function writeCloud(){if(!cloudUser)return;const snapshot=JSON.parse(JSON.stringify(db));syncMessage('Saving…');const {error}=await cloudClient.from('planner_data').upsert({user_id:cloudUser.id,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;syncMessage('All changes saved')}
+window.plannerQueueCloudSave=function(){if(!cloudUser||cloudBusy)return;clearTimeout(cloudTimer);syncMessage('Saving…');cloudTimer=setTimeout(()=>{cloudWrite=cloudWrite.then(writeCloud).catch(e=>{console.error(e);syncMessage('Sync error — check connection / SQL setup',true)})},650)};
+async function enterPlanner(user){cloudUser=user;cloudBusy=true;syncMessage('Loading cloud data…');try{
+ const {data,error}=await cloudClient.from('planner_data').select('data').eq('user_id',user.id).maybeSingle();if(error)throw error;
+ const local=JSON.parse(JSON.stringify(db));
+ if(data?.data){db=mergeData(local,data.data);localStorage.setItem(KEY,JSON.stringify(db));if(JSON.stringify(db)!==JSON.stringify(data.data))await writeCloud();else syncMessage('Synced')}
+ else {if(!db||typeof db!=='object')db={days:{},monthGoals:{},yearGoals:{}};await writeCloud()}
+ }catch(e){console.error(e);syncMessage('Cloud sync unavailable',true);authMessage('Signed in, but cloud sync failed: '+e.message+'. Confirm that the SQL setup ran successfully.',true);cloudUser=null;return}
+ finally{cloudBusy=false}
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('calendar').classList.add('active');document.getElementById('mainNav').style.display='flex';document.getElementById('accountArea').style.display='flex';document.getElementById('accountEmail').textContent=user.email||'Signed in';document.querySelectorAll('#mainNav .tab').forEach(b=>b.classList.toggle('active',b.dataset.tab==='calendar'));renderCalendar();
+}
+function setAuthMode(mode){authMode=mode;document.getElementById('loginMode').classList.toggle('active',mode==='login');document.getElementById('signupMode').classList.toggle('active',mode==='signup');document.getElementById('authSubmit').textContent=mode==='login'?'Sign in':'Create account';document.getElementById('authPassword').autocomplete=mode==='login'?'current-password':'new-password';authMessage('')}
+document.getElementById('loginMode').onclick=()=>setAuthMode('login');document.getElementById('signupMode').onclick=()=>setAuthMode('signup');
+document.getElementById('authForm').addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value,btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='Please wait…';authMessage('');try{
+ if(authMode==='signup'){const {data,error}=await cloudClient.auth.signUp({email,password,options:{emailRedirectTo:'https://aksdev20.github.io/Daily-planner/'}});if(error)throw error;if(data.session)await enterPlanner(data.user);else authMessage('Account created. Check your email, confirm your address, then return here and sign in.')}
+ else{const {data,error}=await cloudClient.auth.signInWithPassword({email,password});if(error)throw error;await enterPlanner(data.user)}
+ }catch(err){authMessage(err.message||'Unable to continue. Please try again.',true)}finally{btn.disabled=false;btn.textContent=authMode==='login'?'Sign in':'Create account'}});
+document.getElementById('logoutBtn').onclick=async()=>{if(!confirm('Log out? Wait until the sync status says “All changes saved” before logging out.'))return;clearTimeout(cloudTimer);try{await cloudWrite;await writeCloud();await cloudClient.auth.signOut()}catch(e){console.error(e)}cloudUser=null;document.getElementById('accountArea').style.display='none';document.getElementById('mainNav').style.display='none';document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('authGate').classList.add('active');authMessage('You have been signed out.')};
+(async()=>{try{const {data,error}=await cloudClient.auth.getSession();if(error)throw error;if(data.session?.user)await enterPlanner(data.session.user);else{document.getElementById('mainNav').style.display='none';document.getElementById('accountArea').style.display='none';document.getElementById('authGate').classList.add('active');document.getElementById('calendar').classList.remove('active')}}catch(e){authMessage('Could not connect to Supabase: '+e.message,true)}})();
+</script>
+</body>
+</html>
